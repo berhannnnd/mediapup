@@ -1,0 +1,37 @@
+# Downloads
+downloads/
+*.mp4
+*.mkv
+*.webm
+*.m4a
+*.srt
+*.vtt
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+.venv/
+
+# Distribution
+dist/
+build/
+*.spec
+*.egg-info/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

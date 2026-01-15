@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MediaPup 🐶 - 视频下载器</title>
+    <meta
+      name="description"
+      content="下载 YouTube 和 Bilibili 视频，自动合并字幕"
+    />
+    <link rel="stylesheet" href="/static/style.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="container">
+      <!-- Header -->
+      <header class="header">
+        <div class="logo">
+          <span class="logo-icon">🐶</span>
+          <h1>MediaPup</h1>
+        </div>
+        <p class="tagline">YouTube & Bilibili 视频下载器</p>
+      </header>
+
+      <!-- Download Form -->
+      <section class="download-section">
+        <form id="download-form" class="download-form">
+          <div class="input-group">
+            <input
+              type="url"
+              id="url-input"
+              placeholder="粘贴 YouTube 或 Bilibili 视频链接..."
+              required
+              autocomplete="off"
+            />
+            <button type="submit" id="download-btn">
+              <span class="btn-text">下载</span>
+              <span class="btn-icon">↓</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- Progress Section -->
+        <div id="progress-section" class="progress-section hidden">
+          <div class="progress-header">
+            <span id="progress-status" class="progress-status">准备中...</span>
+            <span id="progress-percent" class="progress-percent">0%</span>
+          </div>
+          <div class="progress-bar">
+            <div id="progress-fill" class="progress-fill"></div>
+          </div>
+          <p id="progress-message" class="progress-message"></p>
+        </div>
+      </section>
+
+      <!-- File List -->
+      <section class="files-section">
+        <div class="section-header">
+          <h2>📂 已下载的视频</h2>
+          <button id="refresh-btn" class="icon-btn" title="刷新列表">🔄</button>
+        </div>
+        <div id="file-list" class="file-list">
+          <div class="empty-state">
+            <span class="empty-icon">📭</span>
+            <p>暂无下载的视频</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Footer -->
+      <footer class="footer">
+        <p>
+          由 yt-dlp + ffmpeg 驱动 |
+          <a href="https://github.com/berhannnnd" target="_blank">GitHub</a>
+        </p>
+      </footer>
+    </div>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>
