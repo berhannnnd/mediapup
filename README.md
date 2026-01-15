@@ -20,6 +20,7 @@
 - 📝 **字幕支持** - 自动下载并嵌入字幕
 - 📊 **实时进度** - Web 界面实时显示下载进度
 - 🌐 **多平台支持** - YouTube、Bilibili 等主流视频网站
+- 🌍 **多语言** - 支持中文/英文界面切换
 
 ## 🚀 快速开始
 
@@ -27,7 +28,7 @@
 
 1. 前往 [Releases](../../releases) 页面
 2. 下载对应系统的可执行文件
-3. 双击运行，浏览器自动打开 `http://localhost:5000`
+3. 双击运行，浏览器自动打开 `http://localhost:5700`
 
 ### 方法二：从源码运行
 
@@ -76,10 +77,21 @@ choco install ffmpeg
 
 ## 📝 使用说明
 
-1. 打开浏览器访问 `http://localhost:5000`
+1. 打开浏览器访问 `http://localhost:5700`
 2. 粘贴 YouTube 或 Bilibili 视频链接
 3. 点击「下载」按钮
 4. 等待下载完成，在列表中导出视频
+
+## ⚠️ 免责声明
+
+本工具仅供个人学习和研究使用。
+
+- 请遵守当地法律法规
+- 请尊重视频创作者的版权
+- 不要将下载的内容用于商业目的
+- 作者不对任何滥用行为负责
+
+**Disclaimer**: This tool is for personal and educational use only. Please respect copyright laws and the rights of content creators.
 
 ## 📄 License
 

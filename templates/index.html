@@ -19,6 +19,10 @@
     <div class="container">
       <!-- Header -->
       <header class="header">
+        <div class="lang-switcher">
+          <button class="lang-btn active" data-lang="zh" onclick="switchLanguage('zh')">中文</button>
+          <button class="lang-btn" data-lang="en" onclick="switchLanguage('en')">EN</button>
+        </div>
         <div class="logo">
           <span class="logo-icon">🐶</span>
           <h1>MediaPup</h1>
@@ -83,6 +87,7 @@
       </footer>
     </div>
 
+    <script src="/static/i18n.js"></script>
     <script src="/static/app.js"></script>
   </body>
 </html>
