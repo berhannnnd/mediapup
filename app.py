@@ -21,6 +21,8 @@ DOWNLOAD_DIR.mkdir(exist_ok=True)
 
 # 存储下载任务状态
 tasks = {}
+# 存储下载进程引用
+processes = {}
 
 
 @app.route('/')
@@ -49,7 +51,8 @@ def start_download():
         'progress': 0,
         'message': '准备下载...',
         'url': url,
-        'result': None
+        'result': None,
+        'cancelled': False
     }
     
     # 在后台线程执行下载
@@ -104,7 +107,7 @@ def get_progress(task_id):
             
             yield f"data: {json.dumps(task)}\n\n"
             
-            if task['status'] in ['done', 'error']:
+            if task['status'] in ['done', 'error', 'cancelled']:
                 break
             
             import time
@@ -119,6 +122,39 @@ def get_progress(task_id):
         }
     )
 
+
+@app.route('/api/cancel/<task_id>', methods=['POST'])
+def cancel_download(task_id):
+    """取消下载任务"""
+    task = tasks.get(task_id)
+    if not task:
+        return jsonify({'error': '任务不存在'}), 404
+    
+    # 标记任务为取消
+    task['cancelled'] = True
+    task['status'] = 'cancelled'
+    task['message'] = '下载已取消'
+    
+    # 终止下载进程
+    process = processes.get(task_id)
+    if process:
+        try:
+            process.terminate()
+            process.wait(timeout=5)
+        except:
+            process.kill()
+        del processes[task_id]
+    
+    # 删除未完成的文件
+    if task.get('filename'):
+        for file in DOWNLOAD_DIR.iterdir():
+            if file.name.startswith(task['filename']):
+                try:
+                    file.unlink()
+                except:
+                    pass
+    
+    return jsonify({'success': True, 'message': '下载已取消'})
 
 @app.route('/api/files')
 def list_files():
@@ -177,6 +213,6 @@ if __name__ == '__main__':
     print("🐶 MediaPup - 视频下载器")
     print("=" * 50)
     print(f"📂 下载目录: {DOWNLOAD_DIR}")
-    print("🌐 打开浏览器访问: http://localhost:5000")
+    print("🌐 打开浏览器访问: http://localhost:5700")
     print("=" * 50)
-    app.run(host='0.0.0.0', port=5000, debug=True)
+    app.run(host='0.0.0.0', port=5700, debug=True)

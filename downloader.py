@@ -8,8 +8,15 @@ import re
 import json
 import subprocess
 from pathlib import Path
-from typing import Callable, Optional, Dict, Any
+from typing import Callable, Optional, Dict, Any, Tuple
 from dataclasses import dataclass, field
+
+# 尝试导入配置
+try:
+    from config import BILIBILI_BROWSER, COOKIES_FILE
+except ImportError:
+    BILIBILI_BROWSER = "chrome"
+    COOKIES_FILE = ""
 
 
 @dataclass
@@ -84,7 +91,16 @@ class VideoDownloader:
                 "-o", output_template,
                 "--newline",  # 每行输出进度
                 "--no-colors",
+                "--user-agent", "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+                "--referer", "https://www.bilibili.com/",
             ]
+            
+            # Bilibili 需要从浏览器获取 cookies 来绕过防爬虫
+            if 'bilibili' in url or 'b23.tv' in url:
+                if COOKIES_FILE and Path(COOKIES_FILE).exists():
+                    cmd.extend(["--cookies", COOKIES_FILE])
+                elif BILIBILI_BROWSER and BILIBILI_BROWSER != "none":
+                    cmd.extend(["--cookies-from-browser", BILIBILI_BROWSER])
             
             # 添加字幕下载选项
             if download_subs:
@@ -148,7 +164,18 @@ class VideoDownloader:
     
     def _get_video_info(self, url: str) -> Dict[str, Any]:
         """获取视频信息"""
-        cmd = ["yt-dlp", "-j", "--no-download", url]
+        cmd = [
+            "yt-dlp", "-j", "--no-download",
+            "--user-agent", "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+            "--referer", "https://www.bilibili.com/",
+        ]
+        # Bilibili 需要从浏览器获取 cookies
+        if 'bilibili' in url or 'b23.tv' in url:
+            if COOKIES_FILE and Path(COOKIES_FILE).exists():
+                cmd.extend(["--cookies", COOKIES_FILE])
+            elif BILIBILI_BROWSER and BILIBILI_BROWSER != "none":
+                cmd.extend(["--cookies-from-browser", BILIBILI_BROWSER])
+        cmd.append(url)
         result = subprocess.run(cmd, capture_output=True, text=True)
         if result.returncode != 0:
             raise Exception(f"无法获取视频信息: {result.stderr}")

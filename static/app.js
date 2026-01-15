@@ -13,10 +13,12 @@ const progressFill = document.getElementById("progress-fill");
 const progressMessage = document.getElementById("progress-message");
 const fileList = document.getElementById("file-list");
 const refreshBtn = document.getElementById("refresh-btn");
+const cancelBtn = document.getElementById("cancel-btn");
 
 // State
 let isDownloading = false;
 let eventSource = null;
+let currentTaskId = null;
 
 // Initialize
 document.addEventListener("DOMContentLoaded", () => {
@@ -26,6 +28,7 @@ document.addEventListener("DOMContentLoaded", () => {
 // Event Listeners
 downloadForm.addEventListener("submit", handleDownload);
 refreshBtn.addEventListener("click", loadFileList);
+cancelBtn.addEventListener("click", handleCancel);
 
 /**
  * 处理下载请求
@@ -60,6 +63,7 @@ async function handleDownload(e) {
     }
 
     // 连接 SSE 获取进度
+    currentTaskId = data.task_id;
     connectProgress(data.task_id);
   } catch (error) {
     showError(error.message);
@@ -93,6 +97,10 @@ function connectProgress(taskId) {
       closeProgress();
     } else if (data.status === "error") {
       showError(data.message);
+      closeProgress();
+    } else if (data.status === "cancelled") {
+      progressMessage.textContent = "❌ 下载已取消";
+      progressFill.style.background = "#f59e0b";
       closeProgress();
     }
   };
@@ -130,8 +138,35 @@ function getStatusText(status) {
     processing: "处理中",
     done: "完成",
     error: "错误",
+    cancelled: "已取消",
   };
   return statusMap[status] || status;
+}
+
+/**
+ * 取消下载
+ */
+async function handleCancel() {
+  if (!currentTaskId) return;
+  
+  cancelBtn.disabled = true;
+  cancelBtn.textContent = "取消中...";
+  
+  try {
+    const response = await fetch(`/api/cancel/${currentTaskId}`, {
+      method: "POST",
+    });
+    
+    if (!response.ok) {
+      const data = await response.json();
+      showError(data.error || "取消失败");
+    }
+  } catch (error) {
+    showError("取消失败");
+  } finally {
+    cancelBtn.disabled = false;
+    cancelBtn.textContent = "✕ 取消";
+  }
 }
 
 /**
